@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>The Hidden Curriculum — BSc Thesis Rubric Calibration</title>
+  <meta name="description" content="What happens when the same thesis is read by people with different ideas about what good science looks like?" />
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; background: #fafbfc; color: #1a1a2e; }
+    button { font-family: inherit; }
+    #root { min-height: 100vh; }
+  </style>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.2.0/umd/react.production.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.2.0/umd/react-dom.production.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/babel-standalone/7.23.9/babel.min.js"></script>
+</head>
+<body>
+  <div id="root"></div>
+  <script type="text/babel">
+const { useState, useCallback } = React;
+const S = [
+  { id:"methods_questioning", chapter:"What counts as understanding?", ci:"\u{1F52C}",
+    setup:"A student uses IDW interpolation for their spatial analysis. In the thesis, they describe the method clearly and report the parameters used. However, they don\u2019t discuss why IDW was chosen over kriging, or what the consequences of using all data points (instead of local ones) might be.",
+    st:"Inspired by the ATES thesis calibration case",
+    question:"As an examiner, where does this land for you?",
+    options:[
+      {id:"A",text:"Sufficient \u2014 the method is explained and reproducible. That\u2019s what matters at BSc level.",color:"#27ae60"},
+      {id:"B",text:"Not yet Good \u2014 Lecture 3 explicitly teaches \u2018complementarity of methods\u2019 and \u2018how to explain the choice.\u2019 The student should demonstrate this.",color:"#e67e22"},
+      {id:"C",text:"It depends \u2014 on whether the supervisor suggested IDW, or the student chose it independently.",color:"#3498db"}],
+    reveal:{title:"The hidden tension",
+      body:"The rubric says \u2018Good\u2019 requires that \u2018the choice for the methods is motivated for its applicability, reliability/accuracy/validity, and complementarity to existing work.\u2019 But Lecture 3 goes much further \u2014 it asks students to grapple with underdetermination, to question whether we should \u2018believe in models,\u2019 and to understand why different methods give different answers. The rubric tests the product. The course teaches a way of thinking. How much of that thinking needs to be visible on the page?",
+      sources:["Rubric v4 \u2014 Methods & Results, \u2018Good\u2019 level","Lecture 3 \u2014 Methods in the Earth Sciences","DeepRead \u2014 \u2018academic thinking skills obtained by doing science\u2019"]}},
+  { id:"risk_taking", chapter:"Ambition vs. execution", ci:"\u{1F3AF}",
+    setup:"Two BSc students submit their theses. Student A chose a safe, well-defined project: analyzing existing lab data with standard statistics. The thesis is clean, well-written, and methodologically sound. Student B attempted a nationwide dataset of 14,982 files, built custom tools, and tried to integrate two subdisciplines \u2014 but the execution has gaps, the interpolation is flawed, and some conclusions overreach.",
+    st:"Composite scenario from calibration exercise",
+    question:"Which thesis deserves the higher grade?",
+    options:[
+      {id:"A",text:"Student A \u2014 solid execution of a clear project. Quality over ambition.",color:"#27ae60"},
+      {id:"B",text:"Student B \u2014 the ambition, initiative and interdisciplinary thinking show more potential, even with flaws.",color:"#e67e22"},
+      {id:"C",text:"They should get the same grade \u2014 different strengths, similar overall quality.",color:"#3498db"}],
+    reveal:{title:"What the rubric rewards (and what it might not)",
+      body:"The rubric\u2019s \u2018Quality vs. Difficulty\u2019 criterion explicitly asks examiners to weigh \u2018the difficulty of the research project in the balance with the help received.\u2019 This suggests Student B should get credit for ambition. But all the minimum criteria under Manuscript require solid execution: \u2018logical reasoning without skipping steps,\u2019 \u2018methods explained such that they can be repeated.\u2019 Student B may fail some minimums while excelling on difficulty. The examiner information document warns about the \u2018halo effect\u2019 \u2014 being impressed by ambition and overlooking execution gaps. Your colleagues may split sharply on this one.",
+      sources:["Rubric v4 \u2014 Scientific Results, \u2018Quality vs. Difficulty\u2019","Examiner information sheet \u2014 cognitive biases in assessment","Skill learning lines \u2014 \u2018expert\u2019 level thinking skills"]}},
+  { id:"societal_relevance", chapter:"Science meets society", ci:"\u{1F30D}",
+    setup:"Your alumni survey shows: 87% of graduates say problem-solving skills were highly relevant for their first job. 73% say analytical skills. But only 30% say \u2018the role of earth sciences in society\u2019 was highly relevant \u2014 and 31% say it was barely relevant at all. Meanwhile, the course dedicates an entire lecture (Lecture 8) to science-society relations, and the BSc coordinator argues staff should teach students to be \u2018empowered as agents of change.\u2019",
+    st:"Alumni survey 2022, N=123; Societal Literacy presentation Jan 2025",
+    question:"What does this tell us?",
+    options:[
+      {id:"A",text:"Alumni are right \u2014 we should focus on technical skills. Societal literacy is nice-to-have, not essential.",color:"#27ae60"},
+      {id:"B",text:"Alumni don\u2019t know what they need yet \u2014 employers increasingly want system thinkers and generalists. We should teach it even if alumni don\u2019t yet value it.",color:"#e67e22"},
+      {id:"C",text:"The problem isn\u2019t relevance \u2014 it\u2019s that we teach societal literacy for less than 1% of the program, then hope it shows up in the thesis. That\u2019s too little, too late.",color:"#3498db"}],
+    reveal:{title:"The 1% problem",
+      body:"The societal literacy presentation calculated that Earth Sciences spends less than 1% of teaching time on societal literacy skills. The rubric rewards it only at the \u2018Good\u2019 level in the Nederlandse samenvatting (\u2018connected to current societal issues\u2019) and at \u2018Excellence\u2019 in Scoping (\u2018relation to a specific societal problem\u2019). So the thing we say matters most for our graduates\u2019 futures is barely taught and only rewarded as a bonus. Meanwhile, the January 2025 staff meeting document \u2018Absurdities and Longings\u2019 shows staff themselves are frustrated about this gap. One group worried about \u2018how we don\u2019t deal with earth scientific knowledge in society.\u2019 The question isn\u2019t whether to teach it \u2014 it\u2019s whether we\u2019re willing to assess it.",
+      sources:["Alumni survey 2022 \u2014 skills relevance chart","Societal Literacy presentation \u2014 \u2018<1% of program time\u2019","Absurdities & Longings \u2014 staff concerns Jan 2025","Rubric v4 \u2014 Nederlandse samenvatting + Scoping criteria"]}},
+  { id:"assumptions", chapter:"The assumptions we don\u2019t see", ci:"\u{1FA9E}",
+    setup:"Lecture 7 teaches students three types of reasoning: deduction, induction, and abduction. It uses the Alvarez asteroid-impact hypothesis and Mars delta formation as examples of how scientific reasoning actually works \u2014 messy, layered, combining multiple logic types. The rubric at the \u2018Excellent\u2019 level requires that \u2018the underlying assumptions are identified.\u2019 But...",
+    st:"Lecture 7 \u2014 Evidence-based and logical reasoning",
+    question:"Whose assumptions should be identified?",
+    options:[
+      {id:"A",text:"The student\u2019s own \u2014 they should be explicit about what they assumed in their methods and interpretations.",color:"#27ae60"},
+      {id:"B",text:"The field\u2019s \u2014 they should recognize which assumptions are baked into the methods and theories they use.",color:"#e67e22"},
+      {id:"C",text:"Both \u2014 but expecting this at BSc level is already Excellence, so it shouldn\u2019t be a requirement.",color:"#3498db"}],
+    reveal:{title:"The deepest question in the rubric",
+      body:"The DeepRead document makes a striking argument: asking students \u2018What is science?\u2019 is risky because it may lead to \u2018aping existing texts and steering towards context-dependent, biased and outdated views (such as Popper and Kuhn), often also held by experienced scientists.\u2019 Instead, the course teaches academic thinking by doing. But the rubric still needs to assess the outcome \u2014 and \u2018underlying assumptions are identified\u2019 is one of the few places where philosophical depth enters the criteria. If we\u2019re honest, many of us as experienced scientists haven\u2019t fully identified our own epistemological assumptions. What standard are we holding students to?",
+      sources:["DeepRead \u2014 \u2018asking What is science? is risky\u2019","Lecture 7 \u2014 deduction, induction, abduction","Course reading materials \u2014 science as accumulated probability","Rubric v4 \u2014 Manuscript, Excellence: \u2018assumptions identified\u2019"]}},
+  { id:"language_gap", chapter:"Lost in translation", ci:"\u{1F4DD}",
+    setup:"The thesis is written in English. The samenvatting is written in Dutch for a non-specialist audience. Some international colleagues don\u2019t read Dutch well enough to assess the samenvatting. Some Dutch students struggle to write precise English. The language guidelines say the bachelor is \u2018effectively bilingual, progressing from mostly Dutch to predominantly English.\u2019 Lecture 6 teaches the \u2018language of the natural sciences\u2019 \u2014 including how concepts change meaning across contexts.",
+    st:"Guidelines for English in our Bachelor 2023; Lecture 6",
+    question:"When a student writes an unclear sentence, what are you actually assessing?",
+    options:[
+      {id:"A",text:"Their thinking \u2014 unclear writing means unclear thinking. The language IS the science.",color:"#27ae60"},
+      {id:"B",text:"Their English proficiency \u2014 which is a separate skill from their scientific understanding. The interview compensates for this.",color:"#e67e22"},
+      {id:"C",text:"Their communication skill \u2014 but this depends heavily on which direction they\u2019re in, which supervisor they had, and whether anyone taught them academic English.",color:"#3498db"}],
+    reveal:{title:"The bilingual bind",
+      body:"Lecture 6 argues that language IS thinking \u2014 \u2018Wat is taal? Wat is betekenis?\u2019 Scientific terms carry theoretical commitments. The skill learning lines place communication at the same level as thinking, not separate from it. But the language guidelines acknowledge that incoming students have wildly different English proficiency. The rubric weights Manuscript at 50% \u2014 meaning writing quality dominates the grade. For a student who thinks brilliantly in Dutch but writes clumsily in English, the 15-minute interview is their lifeline. But the interview isn\u2019t graded separately \u2014 it \u2018informs\u2019 the second examiner\u2019s overall judgment. Are we assessing science or prose?",
+      sources:["Lecture 6 \u2014 Language of the natural sciences","Language guidelines 2023 \u2014 mixed English proficiency","Rubric v4 \u2014 Manuscript = 50% of grade","Student interview protocol"]}},
+  { id:"genai", chapter:"The elephant in the room", ci:"\u{1F916}",
+    setup:"A student submits a thesis with flawless academic English, well-structured arguments, and a polished abstract. They declared on the originality statement: \u2018Yes, I used an AI tool \u2014 for editing and language feedback.\u2019 The rubric says nothing about how to handle this. The course requires mandatory in-class activities \u2018to avoid use of AI for homework.\u2019 Staff worried about having \u2018no control over commercial software including genAIs.\u2019",
+    st:"Originality statement; January 2026 genAI breakout; Staff concerns",
+    question:"How does this affect your assessment?",
+    options:[
+      {id:"A",text:"If declared and within UU policy, it\u2019s fine. We should assess the scientific content, not the writing process.",color:"#27ae60"},
+      {id:"B",text:"It makes the Manuscript criteria (50%) nearly meaningless \u2014 we can\u2019t tell what\u2019s the student\u2019s thinking and what\u2019s the AI\u2019s polishing.",color:"#e67e22"},
+      {id:"C",text:"This is exactly why the interview matters \u2014 it tests understanding that can\u2019t be faked. But the interview isn\u2019t weighted in the rubric.",color:"#3498db"}],
+    reveal:{title:"The assessment framework that predates the problem",
+      body:"The rubric was developed over years of careful work \u2014 skill learning lines in 2021, curriculum renewal in 2023, the DeepRead, the lecture series. GenAI arrived faster than the curriculum could adapt. The January 2026 staff meeting included a genAI breakout session, and the course design deliberately includes mandatory in-class activities. But the rubric itself has no criteria for evaluating whether the writing reflects the student\u2019s own thinking or an AI-assisted product. The 50% manuscript weight was designed when writing quality was a reliable proxy for thinking quality. Is it still? This may be the most important question for the next version of the rubric.",
+      sources:["Rubric v4 \u2014 no genAI-specific criteria","Course design \u2014 mandatory in-class activities","January 2026 staff meeting \u2014 genAI breakout","Originality statement \u2014 AI tool declaration"]}},
+  { id:"calibration_itself", chapter:"Calibrating the calibrators", ci:"\u2696\uFE0F",
+    setup:"The examiner information sheet explains four cognitive biases that affect assessment: the halo effect (one positive trait colors everything), the horn effect (one negative trait colors everything), the idiosyncratic rater effect (your rating says more about you than the student), and the attentional bias (you notice what you\u2019re looking for). The whole point of this calibration exercise is to surface these. But here\u2019s the thing...",
+    st:"Examiner information for BSc thesis 2025",
+    question:"After going through these scenarios, what do you notice about your own pattern?",
+    options:[
+      {id:"A",text:"I tend to focus on what\u2019s in the rubric \u2014 the criteria as written should be the standard.",color:"#27ae60"},
+      {id:"B",text:"I tend to think beyond the rubric \u2014 about what the course teaches, what alumni need, what science demands.",color:"#e67e22"},
+      {id:"C",text:"I keep going back and forth \u2014 which probably means the rubric doesn\u2019t fully capture what I think matters.",color:"#3498db"}],
+    reveal:{title:"The mirror",
+      body:"If you mostly chose the first option across scenarios, you value consistency and fairness \u2014 every student assessed against the same written standard. The risk is that the rubric becomes the ceiling rather than the floor.\n\nIf you leaned toward the second option, you\u2019re bringing the full vision of the course into your assessment. The risk is that your implicit standards may differ sharply from a colleague\u2019s.\n\nIf you oscillated, you\u2019ve experienced exactly what the calibration session is designed to surface. The rubric is a tool, not a teacher. It was built on years of work, but it can only capture so much. The rest lives in the professional judgment of the examining community \u2014 which is why we calibrate.\n\nFrom the course background document: \u2018academic thinking skills that undergraduates need can be obtained by doing science, which means thinking by reading, writing, talking, providing feedback.\u2019 The same is true for examiners.",
+      sources:["Examiner information \u2014 cognitive biases","DeepRead \u2014 \u2018a rubric is merely an instrument, not a teacher team\u2019","Calibration email \u2014 \u2018we all need to calibrate our use of it together\u2019"]}}
+];
+const DL={A:{label:"The Rubric Literalist",icon:"\u{1F4D0}",desc:"You anchor on written criteria. Consistency across examiners is paramount."},B:{label:"The Course Visionary",icon:"\u{1F52D}",desc:"You assess against the full ambition of the course, not just the rubric text."},C:{label:"The Contextualizer",icon:"\u{1F9E9}",desc:"You see assessment as situated \u2014 it depends on the student, the project, the circumstances."}};
+const BC={A:"#27ae60",B:"#e67e22",C:"#3498db"};
+
+function Dots({total,current,onNav}){return <div style={{display:"flex",gap:8,justifyContent:"center",margin:"20px 0"}}>{Array.from({length:total},(_,i)=><button key={i} onClick={()=>onNav(i)} style={{width:i===current?28:10,height:10,borderRadius:5,border:"none",background:i<current?"#2E75B6":i===current?"#1a1a2e":"#ddd",cursor:"pointer",transition:"all 0.3s"}}/>)}</div>}
+
+function Scene({s,sel,onSel,show,onShow}){return <div style={{maxWidth:720,margin:"0 auto"}}>
+  <div style={{textAlign:"center",marginBottom:24}}><span style={{fontSize:40}}>{s.ci}</span><h2 style={{fontSize:22,fontWeight:800,color:"#1a1a2e",margin:"8px 0 4px"}}>{s.chapter}</h2></div>
+  <div style={{background:"#f8f9fa",borderRadius:14,padding:"20px 24px",marginBottom:20,fontSize:14.5,lineHeight:1.75,color:"#2c3e50",borderLeft:"4px solid #2E75B6"}}>{s.setup}<div style={{fontSize:11,color:"#999",marginTop:10,fontStyle:"italic"}}>{s.st}</div></div>
+  <h3 style={{fontSize:16,fontWeight:700,color:"#1a1a2e",margin:"0 0 14px",textAlign:"center"}}>{s.question}</h3>
+  <div style={{display:"flex",flexDirection:"column",gap:10,marginBottom:20}}>
+    {s.options.map(o=>{const is=sel===o.id;return <button key={o.id} onClick={()=>onSel(o.id)} style={{padding:"16px 20px",borderRadius:12,border:"2px solid "+(is?o.color:"#e0e0e0"),background:is?o.color+"0D":"#fff",cursor:"pointer",textAlign:"left",transition:"all 0.25s",boxShadow:is?"0 2px 12px "+o.color+"20":"none"}}>
+      <div style={{display:"flex",gap:12,alignItems:"flex-start"}}>
+        <div style={{width:28,height:28,borderRadius:14,flexShrink:0,border:"2px solid "+(is?o.color:"#ccc"),background:is?o.color:"transparent",display:"flex",alignItems:"center",justifyContent:"center",color:"#fff",fontSize:14,fontWeight:700,marginTop:1,transition:"all 0.25s"}}>{is&&"\u2713"}</div>
+        <span style={{fontSize:14,lineHeight:1.6,color:is?"#1a1a2e":"#555"}}>{o.text}</span>
+      </div></button>})}
+  </div>
+  {sel&&!show&&<div style={{textAlign:"center"}}><button onClick={onShow} style={{padding:"12px 32px",borderRadius:10,border:"none",background:"#1a1a2e",color:"#fff",fontSize:14,fontWeight:700,cursor:"pointer"}}>Show what's underneath \u2193</button></div>}
+  {show&&<div style={{background:"#f0f4f8",borderRadius:14,padding:"24px 28px",marginTop:8,border:"1px solid #d0dbe6"}}>
+    <h4 style={{fontSize:17,fontWeight:800,color:"#1a1a2e",margin:"0 0 12px"}}>{s.reveal.title}</h4>
+    <div style={{fontSize:14,lineHeight:1.8,color:"#333",whiteSpace:"pre-line"}}>{s.reveal.body}</div>
+    <div style={{marginTop:16,paddingTop:12,borderTop:"1px solid #c0d0e0"}}>
+      <div style={{fontSize:11,fontWeight:700,color:"#2E75B6",marginBottom:6,textTransform:"uppercase",letterSpacing:1}}>Sources</div>
+      {s.reveal.sources.map((x,i)=><div key={i} style={{fontSize:12,color:"#666",lineHeight:1.5,paddingLeft:12,borderLeft:"2px solid #c0d0e0",marginBottom:4}}>{x}</div>)}
+    </div></div>}
+</div>}
+
+function Profile({choices}){const counts={A:0,B:0,C:0};Object.values(choices).forEach(c=>{if(c)counts[c]++});const total=Object.values(counts).reduce((a,b)=>a+b,0);const dom=Object.entries(counts).sort((a,b)=>b[1]-a[1])[0];const p=DL[dom[0]];
+return <div style={{maxWidth:720,margin:"0 auto",textAlign:"center"}}>
+  <span style={{fontSize:56}}>{p.icon}</span>
+  <h2 style={{fontSize:26,fontWeight:800,color:"#1a1a2e",margin:"12px 0 6px"}}>Your profile: {p.label}</h2>
+  <p style={{fontSize:15,color:"#666",maxWidth:500,margin:"0 auto 28px",lineHeight:1.6}}>{p.desc}</p>
+  <div style={{background:"#f8f9fa",borderRadius:14,padding:"24px 28px",marginBottom:28,textAlign:"left"}}>
+    <h3 style={{fontSize:14,fontWeight:700,color:"#1a1a2e",margin:"0 0 16px"}}>Your choice distribution</h3>
+    {Object.entries(DL).map(([k,d])=><div key={k} style={{marginBottom:14}}>
+      <div style={{display:"flex",justifyContent:"space-between",marginBottom:4}}><span style={{fontSize:13,fontWeight:600,color:"#333"}}>{d.icon} {d.label}</span><span style={{fontSize:13,fontWeight:700,color:BC[k]}}>{counts[k]} / {total}</span></div>
+      <div style={{height:12,background:"#e8e8e8",borderRadius:6,overflow:"hidden"}}><div style={{width:total>0?((counts[k]/total)*100)+"%":"0%",height:"100%",background:BC[k],borderRadius:6,transition:"width 0.5s ease"}}/></div>
+    </div>)}
+  </div>
+  <div style={{background:"#f0f4f8",borderRadius:14,padding:"24px 28px",textAlign:"left",border:"1px solid #d0dbe6"}}>
+    <h3 style={{fontSize:16,fontWeight:800,color:"#1a1a2e",margin:"0 0 12px"}}>What this means for calibration</h3>
+    <div style={{fontSize:14,lineHeight:1.8,color:"#333"}}>
+      <p style={{margin:"0 0 12px"}}>There is no correct profile. The rubric needs <strong>all three perspectives</strong>: literalists ensure fairness, visionaries maintain ambition, contextualizers keep it human.</p>
+      <p style={{margin:"0 0 12px"}}>The problem arises when these perspectives produce grades 1.5+ points apart &mdash; which triggers a consensus meeting. The calibration session is your chance to discover where your colleagues sit and where the sharpest disagreements hide.</p>
+      <p style={{margin:0}}>From the course background document: <em>&lsquo;a rubric is merely an instrument, not a teacher team, which means that we all need to calibrate our use of it together.&rsquo;</em></p>
+    </div>
+  </div>
+  <div style={{marginTop:28,textAlign:"left"}}>
+    <h3 style={{fontSize:14,fontWeight:700,color:"#1a1a2e",marginBottom:14}}>Your choices</h3>
+    {S.map(s=>{const ch=choices[s.id];const o=s.options.find(x=>x.id===ch);return <div key={s.id} style={{display:"flex",gap:12,alignItems:"flex-start",padding:"10px 0",borderBottom:"1px solid #f0f0f0"}}><span style={{fontSize:20,flexShrink:0}}>{s.ci}</span><div><div style={{fontSize:13,fontWeight:700,color:"#1a1a2e"}}>{s.chapter}</div>{o&&<div style={{fontSize:12,color:"#666",lineHeight:1.5,marginTop:2}}>{o.text}</div>}</div></div>})}
+  </div>
+</div>}
+
+function App(){const[ci,setCi]=useState(-1);const[ch,setCh]=useState({});const[rv,setRv]=useState({});
+const isI=ci===-1,isP=ci===S.length,sc=!isI&&!isP?S[ci]:null;
+const hSel=useCallback(id=>{if(sc)setCh(p=>({...p,[sc.id]:id}))},[sc]);
+const hRev=useCallback(()=>{if(sc)setRv(p=>({...p,[sc.id]:true}))},[sc]);
+const canAdv=sc?rv[sc.id]:true;
+const goN=()=>{if(ci<S.length)setCi(i=>i+1)};const goP=()=>{if(ci>-1)setCi(i=>i-1)};
+return <div style={{maxWidth:800,margin:"0 auto",padding:"32px 20px"}}>
+  <div style={{display:"flex",justifyContent:"space-between",alignItems:"center",marginBottom:8}}>
+    <div style={{fontSize:11,textTransform:"uppercase",letterSpacing:1.5,color:"#999",fontWeight:700}}>The Hidden Curriculum</div>
+    <div style={{fontSize:11,color:"#bbb"}}>Earth Sciences &middot; Utrecht University</div>
+  </div>
+  {!isI&&!isP&&<Dots total={S.length} current={ci} onNav={setCi}/>}
+  {isI&&<div style={{textAlign:"center",maxWidth:620,margin:"60px auto"}}>
+    <svg viewBox="0 0 480 200" style={{width:"100%",maxWidth:420,margin:"0 auto 28px",display:"block"}}>
+      <rect x="200" y="50" width="80" height="100" rx="4" fill="#f0f4f8" stroke="#b0bec5" strokeWidth="1.5"/>
+      <line x1="215" y1="70" x2="265" y2="70" stroke="#cfd8dc" strokeWidth="2"/><line x1="215" y1="82" x2="260" y2="82" stroke="#cfd8dc" strokeWidth="2"/><line x1="215" y1="94" x2="255" y2="94" stroke="#cfd8dc" strokeWidth="2"/><line x1="215" y1="106" x2="262" y2="106" stroke="#cfd8dc" strokeWidth="2"/><line x1="215" y1="118" x2="248" y2="118" stroke="#cfd8dc" strokeWidth="2"/>
+      <rect x="215" y="128" width="30" height="12" rx="2" fill="#dce8f0"/>
+      <text x="240" y="170" textAnchor="middle" fontSize="10" fill="#90a4ae" fontFamily="sans-serif">same thesis</text>
+      <circle cx="80" cy="80" r="32" fill="none" stroke="#27ae60" strokeWidth="2" strokeDasharray="4 3"/><circle cx="80" cy="80" r="22" fill="#27ae6015" stroke="#27ae60" strokeWidth="1.5"/>
+      <text x="80" y="85" textAnchor="middle" fontSize="18">{"\u{1F4D0}"}</text>
+      <text x="80" y="128" textAnchor="middle" fontSize="9.5" fill="#555" fontFamily="sans-serif" fontWeight="600">reads criteria</text><text x="80" y="140" textAnchor="middle" fontSize="9.5" fill="#555" fontFamily="sans-serif" fontWeight="600">literally</text>
+      <line x1="112" y1="82" x2="195" y2="90" stroke="#27ae60" strokeWidth="1" strokeDasharray="3 3"/><circle cx="195" cy="90" r="2.5" fill="#27ae60"/>
+      <circle cx="400" cy="80" r="32" fill="none" stroke="#e67e22" strokeWidth="2" strokeDasharray="4 3"/><circle cx="400" cy="80" r="22" fill="#e67e2215" stroke="#e67e22" strokeWidth="1.5"/>
+      <text x="400" y="85" textAnchor="middle" fontSize="18">{"\u{1F52D}"}</text>
+      <text x="400" y="128" textAnchor="middle" fontSize="9.5" fill="#555" fontFamily="sans-serif" fontWeight="600">reads course</text><text x="400" y="140" textAnchor="middle" fontSize="9.5" fill="#555" fontFamily="sans-serif" fontWeight="600">ambitions</text>
+      <line x1="368" y1="82" x2="285" y2="90" stroke="#e67e22" strokeWidth="1" strokeDasharray="3 3"/><circle cx="285" cy="90" r="2.5" fill="#e67e22"/>
+      <circle cx="240" cy="12" r="32" fill="none" stroke="#3498db" strokeWidth="2" strokeDasharray="4 3"/><circle cx="240" cy="12" r="22" fill="#3498db15" stroke="#3498db" strokeWidth="1.5"/>
+      <text x="240" y="17" textAnchor="middle" fontSize="18">{"\u{1F9E9}"}</text>
+      <line x1="240" y1="44" x2="240" y2="47" stroke="#3498db" strokeWidth="1" strokeDasharray="3 3"/><circle cx="240" cy="47" r="2.5" fill="#3498db"/>
+      <rect x="44" y="152" width="72" height="24" rx="12" fill="#27ae60"/><text x="80" y="168" textAnchor="middle" fontSize="11" fill="#fff" fontFamily="sans-serif" fontWeight="700">6.0</text>
+      <rect x="364" y="152" width="72" height="24" rx="12" fill="#e67e22"/><text x="400" y="168" textAnchor="middle" fontSize="11" fill="#fff" fontFamily="sans-serif" fontWeight="700">7.5</text>
+      <text x="240" y="198" textAnchor="middle" fontSize="13" fill="#90a4ae" fontFamily="sans-serif">different grades &mdash; who is right?</text>
+    </svg>
+    <h1 style={{fontSize:30,fontWeight:800,color:"#1a1a2e",margin:"0 0 16px",lineHeight:1.3}}>The Hidden Curriculum</h1>
+    <p style={{fontSize:16,color:"#555",lineHeight:1.7,margin:"0 0 12px"}}>What happens when the same thesis is read by people with different ideas about what good science looks like?</p>
+    <p style={{fontSize:14,color:"#888",lineHeight:1.6,margin:"0 0 32px"}}>Seven short scenarios based on BSc thesis course materials, rubric criteria, alumni data, and staff discussions. Pick the option closest to your view, then see what's underneath.</p>
+    <button onClick={goN} style={{padding:"14px 36px",borderRadius:10,border:"none",background:"#1a1a2e",color:"#fff",fontSize:15,fontWeight:600,cursor:"pointer"}}>Start &rarr;</button>
+  </div>}
+  {sc&&<><Scene s={sc} sel={ch[sc.id]} onSel={hSel} show={!!rv[sc.id]} onShow={hRev}/>
+    <div style={{display:"flex",justifyContent:"space-between",marginTop:32,paddingTop:20,borderTop:"1px solid #eee"}}>
+      <button onClick={goP} style={{padding:"10px 24px",borderRadius:8,border:"1px solid #ddd",background:"#fff",color:"#666",fontSize:13,cursor:"pointer"}}>&larr; Back</button>
+      {canAdv&&<button onClick={goN} style={{padding:"10px 24px",borderRadius:8,border:"none",background:"#1a1a2e",color:"#fff",fontSize:13,fontWeight:700,cursor:"pointer"}}>{ci===S.length-1?"See your profile \u2192":"Next \u2192"}</button>}
+    </div></>}
+  {isP&&<><Profile choices={ch}/><div style={{textAlign:"center",marginTop:32,paddingTop:20,borderTop:"1px solid #eee"}}><button onClick={goP} style={{padding:"10px 24px",borderRadius:8,border:"1px solid #ddd",background:"#fff",color:"#666",fontSize:13,cursor:"pointer"}}>&larr; Review scenarios</button></div></>}
+  <div style={{textAlign:"center",marginTop:48,paddingTop:16,borderTop:"1px solid #f0f0f0"}}><p style={{fontSize:11,color:"#bbb",margin:0}}>BSc Thesis Rubric Calibration &middot; Earth Sciences &middot; Utrecht University &middot; 2026</p></div>
+</div>}
+ReactDOM.render(<App/>,document.getElementById('root'));
+  </script>
+</body>
+</html>
